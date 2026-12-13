@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Price sync · a working demo by Tasti.io</title>
+    <meta
+      name="description"
+      content="One price change across the till, DoorDash, Uber Eats, Skip and the website, approved by a person and checked after it lands. The app that says yes is not always the app that changed."
+    />
+    <link rel="canonical" href="https://prices.tasti.io/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f6f7f7" />
+    <meta name="color-scheme" content="light dark" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tasti.io demos" />
+    <meta property="og:url" content="https://prices.tasti.io/" />
+    <meta property="og:title" content="Price sync · a working demo by Tasti.io" />
+    <meta
+      property="og:description"
+      content="Change a price once, approve it, send it to five channels, then look again. Every price is arithmetic; every channel is checked after it says yes."
+    />
+    <meta property="og:image" content="https://prices.tasti.io/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Price sync · a working demo by Tasti.io" />
+    <meta name="twitter:description" content="One price change across five channels, approved, sent and checked after it lands." />
+    <meta name="twitter:image" content="https://prices.tasti.io/og.png" />
+
+    <script>
+      // Theme before first paint, so dark visitors never see a white flash.
+      (() => {
+        let t = null;
+        try {
+          t = localStorage.getItem("tasti-theme");
+        } catch {}
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding: 24px; font-family: system-ui">
+        The price sync needs JavaScript to rebuild the channels and draw them. Nothing is kept either way.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
