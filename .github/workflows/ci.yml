@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Typecheck, lint, test, build, e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+      - name: Drop the runner's Microsoft apt source (it returns 403 and breaks apt-get)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+      - name: Install Playwright (Chromium)
+        run: npx playwright install --with-deps chromium
+
+      # Against the built app. No key, no model, nothing outside localhost.
+      - name: End-to-end smoke
+        run: npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  harbour-data:
+    name: Harbour & Co data is current
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      # The shared dataset and design tokens, checked out next to the demo.
+      - uses: actions/checkout@v4
+        with:
+          repository: Tasti-io/harbour-data
+          ref: main
+          path: harbour-data-src
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Vendored copy matches harbour-data
+        run: node harbour-data-src/sync.mjs . --check
