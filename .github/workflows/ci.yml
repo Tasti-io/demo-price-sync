@@ -56,11 +56,10 @@ jobs:
       - uses: actions/checkout@v4
 
       # The shared dataset and design tokens, checked out next to the demo.
-      # The ref flips to main once Tasti-io/harbour-data#1 merges.
       - uses: actions/checkout@v4
         with:
           repository: Tasti-io/harbour-data
-          ref: v2
+          ref: main
           path: harbour-data-src
 
       - uses: actions/setup-node@v4
